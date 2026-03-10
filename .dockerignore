@@ -1,0 +1,49 @@
+# Version control
+.git
+.gitignore
+
+# OS files
+.DS_Store
+**/.DS_Store
+Thumbs.db
+
+# Dependencies
+node_modules
+
+# Documentation
+*.md
+LICENSE
+
+# Test files
+test_bridge.py
+test_properties.py
+test_integration.sh
+
+# Docker/compose (not needed inside image)
+docker-compose.yml
+docker-compose*.yml
+.dockerignore
+
+# Backup and temp files
+*.bak
+*.swp
+*.swo
+*~
+*.tmp
+*.orig
+
+# Python artifacts
+__pycache__
+*.pyc
+*.pyo
+.hypothesis
+.pytest_cache
+.benchmarks
+
+# Editor configs
+.vscode
+.idea
+*.sublime-*
+
+# Logs
+*.log

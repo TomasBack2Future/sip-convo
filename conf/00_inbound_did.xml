@@ -1,0 +1,10 @@
+<include>
+        <extension name="public_did">
+                <condition field="destination_number" expression="^(.*)">
+                        <action application="answer"/>
+			<action application="lua" data="pstn_inbound.lua"/>
+                        <action application="hangup"/>
+                </condition>
+        </extension>
+</include>
+

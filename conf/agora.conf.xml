@@ -1,0 +1,8 @@
+<configuration name="agora.conf" description="HT-TAPI Hypertext Telephony API">
+  <settings>
+    <param name="start_port" value="40000"/>
+    <param name="end_port" value="50000"/>
+    <param name="command" value="/usr/local/freeswitch/bin/freeswitch_agora_audio"/>
+    <param name="ip" value="127.0.0.1"/>
+  </settings>
+</configuration>

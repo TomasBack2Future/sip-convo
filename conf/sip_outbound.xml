@@ -1,0 +1,12 @@
+<include>
+	<context name="sip_outbound">
+        <extension name="sip_outbound">
+                <condition field="destination_number" expression="^(.*)">
+                        <action application="answer"/>
+			<action application="lua" data="sip_outbound.lua"/>
+                        <action application="hangup"/>
+                </condition>
+	</extension>
+	</context>
+</include>
+

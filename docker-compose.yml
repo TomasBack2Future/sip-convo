@@ -1,0 +1,83 @@
+# =============================================================================
+# Docker Compose: FreeSWITCH with mod_agora (External Bridge Mode)
+# =============================================================================
+#
+# This compose file runs FreeSWITCH with mod_agora in a container using host
+# networking for simplest UDP connectivity. The external bridge process
+# (freeswitch_agora_audio) runs separately — either on the host, in another
+# container, or as a sidecar.
+#
+# Usage:
+#   docker compose up --build        # build image and start FreeSWITCH
+#   docker compose up -d             # start in background (image already built)
+#   docker compose down              # stop and remove container
+#
+# Triggering calls via ESL (Event Socket Layer):
+#
+#   FreeSWITCH exposes ESL on port 8021 for remote control. The call-manager
+#   (or any ESL client) connects via TCP and sends originate commands directly.
+#   No fs_cli binary needed on the caller side.
+#
+#   # Quick test with netcat:
+#   printf "auth ClueCon\n\napi originate {agora_token=test,agora_uid=1,\
+#     agora_channelId=test,agora_bridge_ip=127.0.0.1,\
+#     agora_bridge_port=40001,agora_prompt=false}\
+#     sofia/external/sip:+14155551234@trunk.provider.com \
+#     +14155551234 XML pstn_outbound\n\n" | nc localhost 8021
+#
+#   # Or use fs_cli from inside the container:
+#   docker exec freeswitch-agora fs_cli -x "originate ..."
+#
+# For testing with the mock bridge:
+#
+#   # Terminal 1 — start mock bridge in echo mode
+#   python3 sip-convo/test_bridge.py --port 40001 --mode echo
+#
+#   # Terminal 2 — start FreeSWITCH
+#   docker compose up
+#
+#   # Terminal 3 — originate via ESL
+#   printf "auth ClueCon\n\napi originate {agora_token=test,agora_uid=1,\
+#     agora_channelId=test,agora_bridge_ip=127.0.0.1,\
+#     agora_bridge_port=40001,agora_prompt=false}\
+#     sofia/external/sip:+14155551234@trunk.provider.com \
+#     +14155551234 XML pstn_outbound\n\n" | nc localhost 8021
+#
+# =============================================================================
+
+services:
+  freeswitch:
+    build: .
+    container_name: freeswitch-agora
+
+    # Host networking gives FreeSWITCH direct access to the host network stack.
+    # This is the simplest option for UDP-heavy workloads (SIP + RTP + bridge
+    # audio) and avoids Docker's UDP port-mapping overhead.
+    network_mode: host
+
+    # Environment variables for external bridge mode.
+    # These are available inside the container and can be read by Lua scripts
+    # or passed to originate commands. Set them to point at your running
+    # bridge process.
+    environment:
+      - AGORA_BRIDGE_IP=127.0.0.1
+      - AGORA_BRIDGE_PORT=40001
+      # ESL password for remote control (change in production!)
+      # The call-manager uses this to authenticate when sending originate commands
+      - ESL_PASSWORD=ClueCon
+
+    # Volume mounts for custom configuration overrides.
+    # Mount your own dialplan, SIP profiles, or module configs without
+    # rebuilding the image.
+    volumes:
+      # Override or extend FreeSWITCH dialplan XML files
+      - ./conf:/usr/local/freeswitch/conf/dialplan/custom:ro
+      # Override or extend autoload config files (e.g. agora.conf.xml)
+      # - ./conf/autoload:/usr/local/freeswitch/conf/autoload_configs/custom:ro
+      # Mount custom Lua scripts (uncomment to override built-in scripts)
+      # - ./scripts:/usr/local/freeswitch/scripts:ro
+      # Mount custom sound/media files
+      # - ./sounds:/usr/local/freeswitch/sounds/agora:ro
+
+    # Restart policy — restart on crash but not on manual stop
+    restart: unless-stopped

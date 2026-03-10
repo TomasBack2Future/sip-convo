@@ -1,0 +1,12 @@
+<include>
+	<context name="pstn_outbound">
+        <extension name="pstn_outbound">
+                <condition field="destination_number" expression="^(.*)">
+                        <action application="answer"/>
+			<action application="lua" data="pstn_outbound.lua"/>
+                        <action application="hangup"/>
+                </condition>
+	</extension>
+	</context>
+</include>
+
